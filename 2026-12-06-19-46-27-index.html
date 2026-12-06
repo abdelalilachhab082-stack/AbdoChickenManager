@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14532d"><title>Abdo Chicken Manager</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--g:#14532d;--g2:#166534;--bg:#f2f7f3;--line:#dce7df;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#17212b;font-family:system-ui,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#14532d,#15803d);color:white;padding:20px 16px 24px;border-radius:0 0 22px 22px}
+header h1{font-size:21px;margin:0}header p{margin:6px 0 0;color:#dcfce7;font-size:13px}
+main{max-width:980px;margin:auto;padding:14px}.nav{display:flex;gap:7px;overflow:auto;padding:5px 0 13px}
+.nav button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:11px;padding:10px 12px;font-weight:650;color:#334155}
+.nav button.active,.primary{background:var(--g);color:white;border-color:var(--g)}
+button{cursor:pointer;font:inherit}.primary,.secondary,.danger{border-radius:10px;padding:9px 12px;font-weight:650}
+.primary{border:1px solid var(--g)}.secondary{background:#ecfdf5;color:var(--g);border:1px solid #bbf7d0}.danger{background:#fff1f2;color:#be123c;border:1px solid #fecdd3}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 2px 8px #0f172a08}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric small,.muted{font-size:12px;color:var(--muted)}.metric strong{display:block;font-size:23px;margin-top:5px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 0 9px}h2{font-size:17px;margin:0}h3{font-size:15px;margin:0 0 9px}
+label{font-size:13px;font-weight:650;color:#334155}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:white;font:inherit;margin:5px 0 10px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.list{display:grid;gap:9px}.hidden{display:none!important}
+.tag{font-size:11px;background:#ecfdf5;color:#166534;padding:5px 8px;border-radius:20px}
+.notice{padding:11px;border-radius:11px;background:#fffbeb;border:1px solid #fde68a;font-size:13px}
+.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed #cbd5e1;border-radius:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.small{font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 5px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:430px){.formgrid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><h1>Abdo Chicken Manager</h1><p>إدارة مستقلة لكل مبنى — دجاج بيّاض (Pondeuses)</p></header>
+<main>
+<nav class="nav">
+<button class="active" data-tab="home">الرئيسية</button><button data-tab="buildings">المباني</button>
+<button data-tab="weight">الوزن</button><button data-tab="feed">التغذية</button>
+<button data-tab="vaccines">التلقيح</button><button data-tab="eggs">إنتاج البيض</button>
+<button data-tab="backup">النسخ الاحتياطي</button>
+</nav>
+<section id="home">
+<div class="grid">
+<div class="card metric"><small>عدد المباني</small><strong id="mB">0</strong></div>
+<div class="card metric"><small>إجمالي الطيور</small><strong id="mN">0</strong></div>
+<div class="card metric"><small>علف اليوم (كغ)</small><strong id="mF">0</strong></div>
+<div class="card metric"><small>بيض اليوم</small><strong id="mE">0</strong></div>
+</div>
+<div class="head"><h2>ملخص كل مبنى</h2><span class="tag">بيانات منفصلة</span></div><div id="homeList" class="list"></div>
+<div class="head"><h2>التنبيهات</h2></div><div id="alerts" class="list"></div>
+</section>
+<section id="buildings" class="hidden">
+<div class="head"><h2>إدارة Bâtiments</h2><button class="primary" onclick="toggle('bForm')">+ مبنى جديد</button></div>
+<div id="bForm" class="card hidden"><h3>ملف المبنى</h3>
+<label>اسم المبنى</label><input id="bName" placeholder="Bâtiment 01">
+<div class="formgrid"><div><label>عدد الدجاج عند الإدخال</label><input id="bCount" type="number" min="1" placeholder="مثال: 25000"></div><div><label>تاريخ الإدخال</label><input id="bStart" type="date"></div></div>
+<div class="formgrid"><div><label>السلالة</label><input id="bBreed" placeholder="Hy-Line / Lohmann..."></div><div><label>ملاحظات</label><input id="bNote" placeholder="اختياري"></div></div>
+<button class="primary" onclick="addBuilding()">إنشاء الملف</button> <button class="secondary" onclick="toggle('bForm')">إلغاء</button></div>
+<div id="bList" class="list" style="margin-top:10px"></div>
+</section>
+<section id="weight" class="hidden">
+<div class="head"><h2>تسجيل الوزن</h2></div><div class="card">
+<label>اختر المبنى</label><select id="wB"></select>
+<div class="formgrid"><div><label>التاريخ</label><input id="wD" type="date"></div><div><label>متوسط الوزن (غرام)</label><input id="wV" type="number" min="1"></div></div>
+<label>عدد الطيور في العينة</label><input id="wS" type="number" min="1" placeholder="مثال: 100">
+<button class="primary" onclick="addRecord('weights')">حفظ الوزن</button></div>
+<div class="head"><h2>سجل الوزن</h2><select id="wFilter" onchange="renderTables()" style="max-width:190px"><option value="all">كل المباني</option></select></div><div id="wTable"></div>
+</section>
+<section id="feed" class="hidden">
+<div class="head"><h2>مراقبة التغذية</h2></div><div class="card">
+<label>المبنى</label><select id="fB"></select><div class="formgrid"><div><label>التاريخ</label><input id="fD" type="date"></div><div><label>كمية العلف (كغ)</label><input id="fV" type="number" min="0.1" step="0.1"></div></div>
+<label>نوع العلف / المرحلة</label><input id="fKind" placeholder="مثال: علف إنتاج">
+<button class="primary" onclick="addRecord('feeds')">حفظ الاستهلاك</button></div>
+<div class="head"><h2>سجل التغذية</h2><select id="fFilter" onchange="renderTables()" style="max-width:190px"><option value="all">كل المباني</option></select></div><div id="fTable"></div>
+</section>
+<section id="vaccines" class="hidden">
+<div class="head"><h2>برنامج التلقيح</h2></div><div class="card">
+<label>المبنى</label><select id="vB"></select><div class="formgrid"><div><label>اسم اللقاح</label><input id="vName"></div><div><label>تاريخ الموعد</label><input id="vD" type="date"></div></div>
+<label>الحالة</label><select id="vStatus"><option>مجدول</option><option>تم</option></select>
+<button class="primary" onclick="addVaccine()">حفظ الموعد</button><p class="muted">يجب اعتماد جدول التلقيح من الطبيب البيطري وفق السلالة والوضع الصحي وتعليمات اللقاح.</p></div>
+<div class="head"><h2>المواعيد المسجلة</h2><select id="vFilter" onchange="renderVaccines()" style="max-width:190px"><option value="all">كل المباني</option></select></div><div id="vList" class="list"></div>
+</section>
+<section id="eggs" class="hidden">
+<div class="head"><h2>إنتاج البيض</h2></div><div class="card">
+<label>المبنى</label><select id="eB"></select><div class="formgrid"><div><label>التاريخ</label><input id="eD" type="date"></div><div><label>عدد البيض</label><input id="eV" type="number" min="0"></div></div>
+<button class="primary" onclick="addRecord('eggs')">حفظ الإنتاج</button></div>
+<div class="head"><h2>سجل الإنتاج</h2><select id="eFilter" onchange="renderTables()" style="max-width:190px"><option value="all">كل المباني</option></select></div><div id="eTable"></div>
+</section>
+<section id="backup" class="hidden">
+<div class="head"><h2>النسخ الاحتياطي</h2></div>
+<div class="card"><h3>حماية بيانات المزرعة</h3><p class="muted">أنشئ نسخة JSON كاملة أو نسخة مستقلة لمبنى محدد. احتفظ بالملف خارج الهاتف أيضاً.</p>
+<label>اختيار المبنى للتصدير</label><select id="backupB"></select>
+<div class="actions"><button class="primary" onclick="exportAll()">تصدير كل المزرعة</button><button class="secondary" onclick="exportBuilding()">تصدير المبنى المحدد</button></div>
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:16px 0">
+<label>استيراد نسخة احتياطية JSON</label><input id="importFile" type="file" accept=".json,application/json">
+<button class="primary" onclick="importBackup()">استيراد البيانات</button>
+<p class="muted">الاستيراد يضيف البيانات المستوردة إلى الموجودة؛ تجنب استيراد نفس النسخة مرتين.</p></div>
+</section>
+<footer>نسخة تجريبية تعمل محلياً على هذا الجهاز. لا توجد مزامنة سحابية.</footer>
+</main>
+<script>
+const KEY='abdoChickenManager_v2',today=new Date().toISOString().slice(0,10);
+let db=JSON.parse(localStorage.getItem(KEY)||'{"buildings":[],"weights":[],"feeds":[],"vaccines":[],"eggs":[]}');
+['bStart','wD','fD','vD','eD'].forEach(x=>document.getElementById(x).value=today);
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function age(d){let n=Math.floor((new Date(today)-new Date(d+'T00:00:00'))/86400000);return n>=0?n+' يوم':'تاريخ مستقبلي'}
+function bn(id){return db.buildings.find(b=>b.id===id)?.name||'مبنى غير موجود'}
+function toggle(id){document.getElementById(id).classList.toggle('hidden')}
+function tab(id){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));render()}
+document.querySelectorAll('.nav button').forEach(x=>x.onclick=()=>tab(x.dataset.tab));
+function addBuilding(){
+ let name=bName.value.trim(),count=Number(bCount.value),start=bStart.value;
+ if(!name||count<1||!start){alert('أدخل الاسم والعدد وتاريخ الإدخال');return}
+ db.buildings.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,count,start,breed:bBreed.value.trim(),note:bNote.value.trim()});
+ ['bName','bCount','bBreed','bNote'].forEach(x=>document.getElementById(x).value='');toggle('bForm');persist()
+}
+function removeBuilding(id){if(!confirm('حذف ملف المبنى؟ سيتم حذف سجلات هذا المبنى أيضاً.'))return;db.buildings=db.buildings.filter(x=>x.id!==id);['weights','feeds','vaccines','eggs'].forEach(k=>db[k]=db[k].filter(x=>x.building!==id));persist()}
+function fillSelect(id,filter=false){
+ let el=document.getElementById(id),old=el.value;el.innerHTML=(filter?'<option value="all">كل المباني</option>':'')+db.buildings.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');if([...el.options].some(o=>o.value===old))el.value=old
+}
+function addRecord(type){
+ let p={weights:'w',feeds:'f',eggs:'e'}[type],building=document.getElementById(p+'B').value,date=document.getElementById(p+'D').value,value=Number(document.getElementById(p+'V').value);
+ if(!building||!date||value<0||!document.getElementById(p+'V').value){alert('اختر المبنى وأدخل التاريخ والقيمة');return}
+ let r={id:String(Date.now()),building,date,value};
+ if(type==='weights'){r.sample=Number(wS.value)||0; if(!r.sample){alert('أدخل عدد الطيور في العينة');return}}
+ if(type==='feeds')r.kind=fKind.value.trim();
+ db[type].push(r);document.getElementById(p+'V').value='';persist()
+}
+function addVaccine(){if(!vB.value||!vName.value.trim()||!vD.value){alert('أكمل بيانات الموعد');return}db.vaccines.push({id:String(Date.now()),building:vB.value,name:vName.value.trim(),date:vD.value,status:vStatus.value});vName.value='';persist()}
+function card(b){return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>${esc(b.name)}</strong><span class="tag">${age(b.start)}</span></div><p class="muted">${Number(b.count).toLocaleString('en-US')} طائر · ${esc(b.breed||'السلالة غير محددة')}</p><p class="small">${esc(b.note||'لا توجد ملاحظات')}</p><div class="actions"><button class="secondary" onclick="exportOne('${b.id}')">تصدير ملف المبنى</button><button class="danger" onclick="removeBuilding('${b.id}')">حذف المبنى</button></div></div>`}
+function renderTables(){
+ [['weights','wFilter','wTable','غرام'],['feeds','fFilter','fTable','كغ'],['eggs','eFilter','eTable','بيضة']].forEach(([k,fid,tid,unit])=>{
+ let filter=document.getElementById(fid).value,arr=db[k].filter(x=>filter==='all'||x.building===filter).sort((a,b)=>b.date.localeCompare(a.date));
+ document.getElementById(tid).innerHTML=arr.length?'<div class="card"><table><tr><th>المبنى</th><th>التاريخ</th><th>القيمة</th></tr>'+arr.map(x=>`<tr><td>${esc(bn(x.building))}</td><td>${esc(x.date)}</td><td>${x.value} ${unit}</td></tr>`).join('')+'</table></div>':'<div class="empty">لا توجد سجلات لهذا الاختيار.</div>'
+ })
+}
+function renderVaccines(){let f=vFilter.value,a=db.vaccines.filter(x=>f==='all'||x.building===f).sort((x,y)=>x.date.localeCompare(y.date));vList.innerHTML=a.length?a.map(x=>`<div class="card"><strong>${esc(x.name)}</strong><p class="muted">${esc(bn(x.building))} · ${x.date} · ${esc(x.status)}</p></div>`).join(''):'<div class="empty">لا توجد مواعيد.</div>'}
+function render(){
+ ['wB','fB','vB','eB','backupB'].forEach(x=>fillSelect(x));['wFilter','fFilter','vFilter','eFilter'].forEach(x=>fillSelect(x,true));
+ mB.textContent=db.buildings.length;mN.textContent=db.buildings.reduce((s,x)=>s+Number(x.count),0).toLocaleString('en-US');
+ mF.textContent=db.feeds.filter(x=>x.date===today).reduce((s,x)=>s+x.value,0).toLocaleString('en-US');mE.textContent=db.eggs.filter(x=>x.date===today).reduce((s,x)=>s+x.value,0).toLocaleString('en-US');
+ bList.innerHTML=db.buildings.length?db.buildings.map(card).join(''):'<div class="empty">لم تتم إضافة مبانٍ بعد.</div>';
+ homeList.innerHTML=db.buildings.length?db.buildings.map(b=>`<div class="card"><strong>${esc(b.name)}</strong><p class="muted">${Number(b.count).toLocaleString('en-US')} طائر · العمر ${age(b.start)}</p></div>`).join(''):'<div class="empty">أضف Bâtiment 01 للبدء.</div>';
+ let due=db.vaccines.filter(x=>x.status!=='تم'&&x.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+ alerts.innerHTML=due.length?due.map(x=>`<div class="notice">موعد تلقيح <b>${esc(x.name)}</b> — ${esc(bn(x.building))} — ${x.date}</div>`).join(''):'<div class="empty">لا توجد تنبيهات تلقيح قادمة مسجلة.</div>';
+ renderTables();renderVaccines()
+}
+function download(obj,name){let blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function exportAll(){download({format:'AbdoChickenManager',version:2,data:db},'Abdo_Chicken_Manager_Backup.json')}
+function exportOne(id){let data={buildings:db.buildings.filter(x=>x.id===id)};['weights','feeds','vaccines','eggs'].forEach(k=>data[k]=db[k].filter(x=>x.building===id));download({format:'AbdoChickenManagerBuilding',version:2,data},'Abdo_'+(data.buildings[0]?.name||'Building')+'.json')}
+function exportBuilding(){if(!backupB.value){alert('أضف واختر مبنى أولاً');return}exportOne(backupB.value)}
+function importBackup(){
+ let file=importFile.files[0];if(!file){alert('اختر ملف JSON');return}
+ let reader=new FileReader();reader.onload=()=>{try{let obj=JSON.parse(reader.result),d=obj.data;if(!d||!Array.isArray(d.buildings))throw Error();let ids=new Set(db.buildings.map(x=>x.id));d.buildings.forEach(b=>{if(ids.has(b.id))b.id=String(Date.now())+Math.random().toString(16).slice(2);db.buildings.push(b)});['weights','feeds','vaccines','eggs'].forEach(k=>(d[k]||[]).forEach(x=>db[k].push(x)));persist();alert('تم استيراد البيانات')}catch(e){alert('الملف غير صالح أو ليس نسخة من التطبيق')}};reader.readAsText(file)
+}
+render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
